@@ -113,11 +113,16 @@ class EmployeeCheckin(Document):
 			or_filters=[["end_date", ">=", self.time], ["end_date", "is", "not set"]],
 			pluck="shift_location",
 		)
-		if not assignment_locations:
-			return
+		if assignment_locations:
+			shift_location = assignment_locations[0]
+		else:
+        	# fetch shift location from Shift Type
+			shift_location = frappe.db.get_value("Employee", self.employee, "default_shift_location")
+		if not shift_location:
+			return  # No location to validate in employee
 
 		checkin_radius, latitude, longitude = frappe.db.get_value(
-			"Shift Location", assignment_locations[0], ["checkin_radius", "latitude", "longitude"]
+			"Shift Location", shift_location, ["checkin_radius", "latitude", "longitude"]
 		)
 		if checkin_radius <= 0:
 			return
